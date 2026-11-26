@@ -1,0 +1,17 @@
+
+# Python virtual environment | dont unpload to our virtual environment 
+.venv/      
+
+# Python cache files | dont upload temp python files
+__pycache__/
+*.py[cod]
+
+# Private API keys and environment variables | dont upload our private API keys 
+.env
+
+# VS Code settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
