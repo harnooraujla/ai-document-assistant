@@ -31,3 +31,32 @@ def split(text, size=500, overlap=50):
         start += size - overlap
 
     return chunks
+
+def chunk_pages(pages, size=500, overlap=50):
+    """Split extracted PDF pages into chunks while preserving page numbers."""
+
+    # Create an empty list to store all chunks
+    all_chunks = []
+
+    # Loop through each page in the extracted PDF
+    for page in pages:
+
+        # Retrieve the page number from the dictionary
+        page_number = page["page"]
+
+        # Retrieve the text from the dictionary
+        page_text = page["text"]
+
+        # Split the page text into smaller chunks
+        page_chunks = split(page_text, size, overlap)
+
+        # Loop through each chunk generated from the page
+        for chunk in page_chunks:
+
+            # Store the chunk together with its original page number
+            all_chunks.append({
+                "page": page_number,
+                "text": chunk
+            })
+
+    return all_chunks

@@ -1,7 +1,7 @@
 #Import Library from python for automatic testing 
 import unittest
 
-from app.text_chunker import split
+from app.text_chunker import split, chunk_pages
 
 #Child class inheriting from TestCase
 class TestTextChunker(unittest.TestCase):
@@ -43,6 +43,67 @@ class TestTextChunker(unittest.TestCase):
         #Expect ValueError when overlap equals the chunk size
         with self.assertRaises(ValueError):
             split("Hello World", size=10, overlap=10)
+
+    # Test that chunks retain their original PDF page numbers
+    def test_chunk_pages_preserves_page_numbers(self):
+
+        # Create sample extracted PDF pages
+        pages = [
+            {"page": 1, "text": "ABCDEFGHIJ"},
+            {"page": 2, "text": "KLMNOPQRST"}
+        ]
+
+        # Split each page into chunks
+        result = chunk_pages(pages, size=5, overlap=1)
+
+        # Define the expected chunks and their page numbers
+        expected = [
+            {"page": 1, "text": "ABCDE"},
+            {"page": 1, "text": "EFGHI"},
+            {"page": 1, "text": "IJ"},
+            {"page": 2, "text": "KLMNO"},
+            {"page": 2, "text": "OPQRS"},
+            {"page": 2, "text": "ST"}
+        ]
+
+        # Compare actual results with expected results
+        self.assertEqual(result, expected)
+
+    
+    # Test text shorter than the requested chunk size
+    def test_text_shorter_than_chunk_size(self):
+        result = split("HELLO", size=10, overlap=2)
+
+        expected = ["HELLO"]
+
+        self.assertEqual(result, expected)
+
+    # Test text exactly equal to the requested chunk size
+    def test_text_equal_to_chunk_size(self):
+        result = split("ABCDEFGHIJ", size=10, overlap=2)
+
+        expected = ["ABCDEFGHIJ"]
+
+        self.assertEqual(result, expected)
+
+    # Test splitting text without any overlap
+    def test_zero_overlap(self):
+        result = split("ABCDEFGHIJKLMNO", size=5, overlap=0)
+
+        expected = [
+            "ABCDE",
+            "FGHIJ",
+            "KLMNO"
+        ]
+
+        self.assertEqual(result, expected)
+
+    # Test chunk_pages with an empty list of pages
+    def test_empty_pages(self):
+        result = chunk_pages([], size=10, overlap=2)
+
+        self.assertEqual(result, [])
+
 
 
 if __name__ == "__main__":

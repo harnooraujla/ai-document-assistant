@@ -1,24 +1,32 @@
-#Import required libraries 
-import pymupdf #imports the PyMuPDF librry so python can work with PDF files
 
-#Generate function to extract PDF accepting only one input (pdf_path)
+# Import required libraries
+import pymupdf
+from pathlib import Path
+
+
 def extract_text_from_pdf(pdf_path):
-    """Extract text from a PDF while preserving page numbers.""" #docstring
+    """Extract text from a PDF while preserving page numbers."""
 
-    document = pymupdf.open(pdf_path) #open PDF and stores resulting document object in document variable 
+    # Check whether the supplied path points to an existing file
+    if not Path(pdf_path).is_file():
+        raise FileNotFoundError(f"PDF file not found: {pdf_path}")
 
+    # Open the PDF and automatically close it when finished
+    with pymupdf.open(pdf_path) as document:
 
-    pages = [] #generate empty list to store text from every page 
+        # Create an empty list to store extracted pages
+        pages = []
 
-    #Initiate loop going thorugh each page | enumerate allows for keeping track of index and value 
-    for page_num, page in enumerate(document, start=1): #start at page 1
-        text = page.get_text() #extract readable text from current page 
+        # Loop through every page while tracking its page number
+        for page_num, page in enumerate(document, start=1):
 
-        pages.append({ #Save results, adding dictionary to our list for each page to preserve page references 
-            "page": page_num, 
-            "text": text
-        })
+            # Extract readable text from the current page
+            text = page.get_text()
 
-    document.close()
+            # Store the page number and extracted text
+            pages.append({
+                "page": page_num,
+                "text": text
+            })
 
     return pages

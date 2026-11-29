@@ -26,3 +26,19 @@ document.save("sample_documents/sample.pdf")
 document.close()
 
 print("Sample PDF created successfully!")
+
+
+# Create a blank PDF for testing
+blank_document = pymupdf.open()
+
+# Create one empty page
+blank_document.new_page()
+
+# Save the blank PDF
+blank_document.save("sample_documents/blank.pdf")
+
+# Close the document
+blank_document.close()
+
+print("Blank PDF created successfully!")
+
